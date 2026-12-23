@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飲食店向けAIクラウド｜店にいなくても、店の全部が見える。</title>
+<meta name="description" content="注文・在庫・売上・決済・集客を統括する飲食店向けAIクラウド。触れるデモで、フロアの見える化と年1,035時間削減の試算をご確認ください。">
+<style>
+:root{
+  --ink:#17211d; --muted:#5c6a63; --cream:#fff8ef; --paper:#fffdf9;
+  --green:#123f35; --green2:#1b5a4a; --navy:#16283f; --accent:#e86a2c; --accent2:#f2a541;
+  --line:#e7ddcd; --soft:#f3ecdd; --ok:#1f8a5b; --blue:#2b6cb0; --amber:#d9930d; --red:#c2410c;
+  --radius:20px; --shadow:0 18px 45px rgba(18,63,53,.13);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--paper);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{max-width:100%}
+a{color:inherit}
+.wrap{width:min(1160px,92%);margin:0 auto}
+section{padding:88px 0}
+h1,h2,h3{line-height:1.25;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(30px,4.6vw,50px);font-weight:800}
+h3{font-size:20px;font-weight:800}
+p{margin:0}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,19px);margin-top:16px;max-width:760px}
+.eyebrow{display:inline-block;font-weight:800;color:var(--accent);letter-spacing:.14em;font-size:13px;margin-bottom:14px}
+.note{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font-weight:800;border-radius:999px;padding:15px 28px;font-size:16px;transition:transform .25s,box-shadow .25s;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 12px 28px rgba(232,106,44,.35)}
+.btn-ghost{background:#fff;color:var(--green);border:2px solid var(--green)}
+.btn-small{padding:10px 20px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,253,249,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;color:var(--green)}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--green2));display:grid;place-items:center;flex:none}
+.nav-links{display:flex;gap:24px;font-size:14px;font-weight:700;color:var(--muted)}
+.nav-links a{text-decoration:none}
+.nav-links a:hover{color:var(--green)}
+@media(max-width:820px){.nav-links{display:none}}
+
+/* hero */
+.hero{background:radial-gradient(900px 480px at 85% -10%,#ffe3c2 0,transparent 60%),linear-gradient(180deg,var(--cream),var(--paper));padding:72px 0 80px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,68px);font-weight:900;color:var(--green)}
+.hero h1 .hl{color:var(--accent)}
+.hero-sub{margin-top:20px;font-size:clamp(16px,2.2vw,20px);color:#3d4a43;max-width:560px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:clamp(22px,3vw,32px);color:var(--green);line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+.hero-visual{position:relative}
+.phone{background:#fff;border-radius:30px;box-shadow:var(--shadow);border:1px solid var(--line);padding:22px}
+.phone-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.phone-head b{color:var(--green)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ok)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,138,91,.45)}70%{box-shadow:0 0 0 9px rgba(31,138,91,0)}100%{box-shadow:0 0 0 0 rgba(31,138,91,0)}}
+.sales-card{background:linear-gradient(135deg,var(--green),var(--navy));color:#fff;border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sales-card small{opacity:.8;font-weight:700}
+.sales-card .amount{font-size:32px;font-weight:900;line-height:1.2}
+.sales-card .mini{text-align:right;font-size:13px}
+.sales-card .mini b{font-size:18px}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr}section{padding:60px 0}}
+@media(max-width:520px){.hero-stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}}
+
+/* floor */
+.floor{background:#fdf6e9;border:1.5px dashed #d9c9a8;border-radius:18px;padding:16px;margin-top:14px}
+.floor-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:10px}
+.zone-label{font-size:12px;font-weight:800;color:var(--muted);margin:12px 0 6px}
+.seats{display:flex;gap:7px;flex-wrap:wrap}
+.seat{width:34px;height:34px;border-radius:10px;border:2px solid #d8cfba;background:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;color:#a99f86;transition:background .4s,border-color .4s,color .4s}
+.seat.seated{background:#cfe3f5;border-color:var(--blue);color:var(--blue)}
+.seat.ordered{background:#d7efdf;border-color:var(--ok);color:var(--ok)}
+.seat.bill{background:#fde8c8;border-color:var(--amber);color:#9a6a06}
+.seat.flash{animation:flash .55s ease-in-out 4}
+@keyframes flash{0%,100%{transform:scale(1)}50%{transform:scale(1.22);background:var(--accent);border-color:var(--accent);color:#fff}}
+.tables{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.table-box{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.table-box b{font-size:13px;color:var(--green)}
+.table-box .seats{margin-top:6px}
+.table-box .seat{width:28px;height:28px;border-radius:8px;font-size:10px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:2px solid #d8cfba;background:#fff}
+.legend .l-seated i{background:#cfe3f5;border-color:var(--blue)}
+.legend .l-ordered i{background:#d7efdf;border-color:var(--ok)}
+.legend .l-bill i{background:#fde8c8;border-color:var(--amber)}
+@media(max-width:560px){.tables{grid-template-columns:repeat(2,1fr)}.seat{width:30px;height:30px}}
+
+/* generic cards */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:920px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:0 6px 22px rgba(18,63,53,.05)}
+.card p{color:var(--muted);margin-top:8px;font-size:15px}
+.icon{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;margin-bottom:14px}
+.big-loss{background:linear-gradient(135deg,var(--navy),var(--green));color:#fff;border-radius:26px;padding:clamp(28px,5vw,52px);display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;margin-top:36px}
+.big-loss h3{font-size:clamp(24px,3.4vw,36px)}
+.big-loss p{color:rgba(255,255,255,.82);margin-top:12px}
+.loss-nums{display:grid;gap:12px}
+.loss-nums div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 20px}
+.loss-nums b{font-size:30px;display:block;line-height:1.25}
+.loss-nums span{font-size:13px;color:rgba(255,255,255,.8);font-weight:700}
+@media(max-width:820px){.big-loss{grid-template-columns:1fr}}
+
+/* system diagram */
+.system{background:var(--cream)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px;position:relative}
+.flow-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;position:relative}
+.flow-card h3{font-size:17px;color:var(--green)}
+.flow-card p{font-size:13.5px;color:var(--muted);margin-top:8px}
+.flow-card .icon{margin:0 auto 12px}
+.flow-card:not(:last-child)::after{content:"";position:absolute;right:-13px;top:50%;width:12px;height:12px;border-top:3px solid var(--accent);border-right:3px solid var(--accent);transform:translateY(-50%) rotate(45deg);z-index:2}
+.hub{margin-top:18px;background:var(--green);color:#fff;border-radius:18px;padding:22px 26px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.hub b{font-size:19px}
+.hub p{color:rgba(255,255,255,.85);font-size:14px}
+@media(max-width:920px){.flow{grid-template-columns:1fr 1fr}.flow-card::after{display:none}}
+@media(max-width:520px){.flow{grid-template-columns:1fr}}
+
+/* demo */
+.demo-shell{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;margin-top:36px}
+.demo-bar{background:var(--green);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.demo-bar b{font-size:17px}
+.demo-badge{background:var(--accent);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:2px solid var(--line);background:#fff;color:var(--muted);font-weight:800;font-size:14px;border-radius:999px;padding:9px 18px;cursor:pointer;font-family:inherit;transition:all .25s}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.panel{display:none;padding:24px clamp(16px,3.5vw,34px) 34px;animation:fade .45s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel h3{color:var(--green);font-size:22px;margin-bottom:6px}
+.panel .sub{color:var(--muted);font-size:14.5px;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpi small{font-weight:800;color:var(--muted);font-size:12.5px}
+.kpi b{display:block;font-size:clamp(24px,3.4vw,34px);color:var(--green);line-height:1.3}
+.kpi span{font-size:12.5px;color:var(--muted)}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}}
+.bars{display:grid;gap:10px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 92px;gap:12px;align-items:center;font-size:13.5px;font-weight:700}
+.bar-track{background:var(--soft);border-radius:999px;height:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width 1s cubic-bezier(.22,.8,.3,1)}
+.bar-fill.green{background:linear-gradient(90deg,var(--green2),var(--ok))}
+.bar-fill.grey{background:#c9c2b2}
+.bar-val{text-align:right;color:var(--green)}
+@media(max-width:560px){.bar-row{grid-template-columns:64px 1fr 76px;font-size:12.5px}}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--cream);color:var(--green);font-size:13px}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 11px;background:var(--soft);color:var(--green)}
+.pill.warn{background:#fde8c8;color:#9a6a06}.pill.done{background:#d7efdf;color:var(--ok)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.list{display:grid;gap:10px}
+.list-item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:13px 16px;font-size:14.5px}
+.list-item small{display:block;color:var(--muted)}
+.qty{display:inline-flex;align-items:center;gap:10px}
+.qty button{width:32px;height:32px;border-radius:50%;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:900;cursor:pointer;font-size:16px;line-height:1}
+.qty b{min-width:20px;text-align:center}
+input[type=number],select{font-family:inherit;font-size:15px;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.toast{margin-top:16px;background:#eaf6ef;border:1px solid #bfe3cf;color:var(--green);border-radius:14px;padding:14px 18px;font-weight:700;font-size:14.5px;display:none}
+.toast.show{display:block;animation:fade .4s ease}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;font-family:inherit;font-weight:800;font-size:14px;color:var(--muted);border-radius:999px;padding:9px 20px;cursor:pointer}
+.seg button.active{background:var(--green);color:#fff}
+.report{background:var(--navy);color:#fff;border-radius:18px;padding:24px}
+.report h4{margin:0 0 12px;font-size:17px}
+.report table{min-width:0}
+.report th{background:rgba(255,255,255,.1);color:#fff}
+.report td{border-color:rgba(255,255,255,.15)}
+.draft{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:20px;font-size:15px;white-space:pre-line}
+.check-row{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--muted);margin-top:12px}
+.check-row input{margin-top:5px;accent-color:var(--green);width:17px;height:17px;flex:none}
+
+/* day / price / steps / faq */
+.day-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:36px}
+@media(max-width:820px){.day-grid{grid-template-columns:1fr}}
+.day-card{border-radius:22px;padding:28px}
+.day-card.before{background:#f1ede3;border:1px solid var(--line)}
+.day-card.after{background:linear-gradient(150deg,var(--green),var(--green2));color:#fff}
+.day-card h3{margin-bottom:16px}
+.day-card ul{margin:0;padding-left:20px;display:grid;gap:9px;font-size:15px}
+.day-card.before li{color:#4c554f}
+.day-card.after li{color:rgba(255,255,255,.92)}
+.day-card .total{margin-top:18px;font-weight:900;font-size:19px}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px;align-items:stretch}
+@media(max-width:920px){.price-grid{grid-template-columns:1fr}}
+.price-card{background:#fff;border:2px solid var(--line);border-radius:24px;padding:30px;display:flex;flex-direction:column}
+.price-card.reco{border-color:var(--accent);box-shadow:0 20px 45px rgba(232,106,44,.18);position:relative}
+.reco-tag{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:5px 18px;white-space:nowrap}
+.price-card h3{color:var(--green)}
+.price{font-size:42px;font-weight:900;color:var(--green);line-height:1.2;margin:12px 0 2px}
+.price small{font-size:15px;color:var(--muted);font-weight:700}
+.price-card ul{margin:16px 0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:#3d4a43;flex:1}
+.breakdown{background:var(--cream);border-radius:14px;padding:14px 16px;font-size:13.5px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px}
+@media(max-width:1020px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.step .num{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center;margin-bottom:12px}
+.step p{font-size:13.5px;color:var(--muted);margin-top:7px}
+.step .when{font-size:12px;font-weight:800;color:var(--accent)}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:12px}
+summary{font-weight:800;cursor:pointer;color:var(--green);font-size:16px}
+details p{color:var(--muted);margin-top:10px;font-size:15px}
+.final{background:linear-gradient(150deg,var(--green),var(--navy));color:#fff;border-radius:28px;padding:clamp(32px,6vw,60px);text-align:center}
+.final h2{color:#fff}
+.final p{color:rgba(255,255,255,.85);margin:16px auto 0;max-width:680px}
+.measure{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:32px 0;text-align:left}
+@media(max-width:920px){.measure{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.measure{grid-template-columns:1fr}}
+.measure div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:18px}
+.measure b{display:block;margin-bottom:6px}
+.measure span{font-size:13.5px;color:rgba(255,255,255,.82)}
+footer{background:var(--ink);color:rgba(255,255,255,.75);padding:44px 0;font-size:13.5px}
+footer b{color:#fff}
+footer ul{margin:12px 0 0;padding-left:18px;display:grid;gap:6px}
+.list-item>div{min-width:0;overflow-wrap:anywhere}
+.mobile-cta{display:none}
+@media(max-width:640px){
+  body{padding-bottom:74px}
+  .mobile-cta{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(255,253,249,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px}
+  .mobile-cta .btn{flex:1;justify-content:center;padding:13px 10px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 20V9l8-5 8 5v11h-6v-6H10v6H4z" fill="#fff"/></svg></span>
+      飲食店向けAIクラウド
+    </div>
+    <nav class="nav-links" aria-label="ページ内メニュー">
+      <a href="#pain">困りごと</a><a href="#system">全体像</a><a href="#demo">触れるデモ</a>
+      <a href="#effect">削減効果</a><a href="#price">価格</a><a href="#faq">よくある質問</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="#demo">デモを触る</a>
+  </div>
+</header>
+
+<!-- 1. ヒーロー -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal in">
+      <span class="eyebrow">注文・在庫・売上・決済・集客を統括</span>
+      <h1>店にいなくても、<br><span class="hl">店の全部</span>が見える。</h1>
+      <p class="hero-sub">お客さんがテーブルのQRコードから注文するだけで、フロアの様子・売上速報・厨房の混み具合・在庫までが一画面に集まります。店長は「確認して承認する」だけ。伝票・転記・締め集計の時間を、接客と料理に戻します。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#demo">触れるデモを見る</a>
+        <a class="btn btn-ghost" href="#next">実測から始める</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b><span data-count="1035">0</span>時間</b><span>年間の削減試算（標準ケース）</span></div>
+        <div class="stat"><b>5.75→2.3時間</b><span>対象業務の1日あたり時間</span></div>
+        <div class="stat"><b>年約<span data-count="135">0</span>万円分</b><span>人件費換算（1,300円/時・仮置き）</span></div>
+      </div>
+      <p class="note" style="margin-top:14px">※標準想定店舗（30席・営業300日・1日40組・客数約70人・注文75回/日）での仮置き試算です。貴店の2週間実測で差し替えて確定します。</p>
+    </div>
+    <div class="hero-visual reveal in">
+      <div class="phone" aria-label="オーナー画面のイメージ">
+        <div class="phone-head"><b>オーナー画面（イメージ）</b><span class="live"><i></i>リアルタイム</span></div>
+        <div class="sales-card">
+          <div><small>本日売上速報</small><div class="amount" id="heroSales">¥112,480</div><small>客単価 ¥1,973</small></div>
+          <div class="mini">現在の客数<br><b id="heroGuests">18人</b><br><small>人件費比率 26.5%</small></div>
+        </div>
+        <div class="floor" id="heroFloor"></div>
+        <div class="legend">
+          <span><i></i>空席</span><span class="l-seated"><i></i>着席</span>
+          <span class="l-ordered"><i></i>注文済み</span><span class="l-bill"><i></i>会計待ち</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 困りごと→放置損失 -->
+<section id="pain">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">困りごと</span>
+      <h2>忙しいのに、儲けが見えない。<br>その原因は「細切れの手作業」です。</h2>
+      <p class="lead">ピーク時の注文取りと会計、伝票の書き間違い、店長の頭の中だけにある棚卸しと発注、閉店後の集計と締め。オーナーが店にいない時間は、今何人来ていて売上がいくらかも分かりません。季節メニューの案内やSNS更新まで手が回らず、集客も止まりがちになります。</p>
+    </div>
+    <div class="grid g3" style="margin-top:36px">
+      <div class="card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e86a2c" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><h3>ピークにホールが回らない</h3><p>注文取り・伝票・厨房伝達だけで年750時間。席へ行き、書き、厨房へ渡す往復が接客の時間を奪います。</p></div>
+      <div class="card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e86a2c" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><h3>発注が店長の頭の中</h3><p>棚卸し・在庫・発注に年300時間。仕入れすぎと品切れが同時に起き、店長が休めなくなります。</p></div>
+      <div class="card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e86a2c" stroke-width="2"><path d="M3 20h18M6 20V10M11 20V4M16 20v-8M21 20V7"/></svg></div><h3>締めが終わるまで分からない</h3><p>売上集計・日次締めに年225時間。閉店後に集計結果を聞くまで、その日の状況が把握できません。</p></div>
+    </div>
+    <div class="big-loss reveal">
+      <div>
+        <h3>放置すると、対象業務だけで<br>年1,725時間を使い続けます。</h3>
+        <p>注文750時間＋会計300時間＋棚卸し・発注300時間＋売上集計・締め225時間＋シフト150時間。人件費単価1,300円/時で換算すると年約224万円分です（仮置き・要実測）。食材ロスや集客の機会損失は、まだ数えていません。</p>
+      </div>
+      <div class="loss-nums">
+        <div><b>1,725時間/年</b><span>対象業務の合計（1日5.75時間）</span></div>
+        <div><b>年約224万円分</b><span>人件費換算 1,725時間 × 1,300円/時</span></div>
+        <div><b>300日</b><span>営業日数（標準想定）</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 全体像 -->
+<section class="system" id="system">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">統括システムの全体像</span>
+      <h2>注文が入るたびに、<br>全部が自動でつながる。</h2>
+      <p class="lead">バラバラの道具を増やすのではなく、QR注文を入口に在庫・売上・決済・集客までを一つのクラウドで統括します。人の確認は残します。発注の最終承認、金額・品質の確認、集客文の承認は貴店が行います。完全自動化をうたうものではありません。</p>
+    </div>
+    <div class="flow">
+      <div class="flow-card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123f35" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M21 21v.01"/></svg></div><h3>QR注文</h3><p>テーブルのQRコードから注文。テーブル番号が自動で入り、厨房・ホールへ即表示。転記がなくなります。</p></div>
+      <div class="flow-card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123f35" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg></div><h3>在庫・AI発注案</h3><p>注文のたびに理論在庫が減り、AIが発注案と根拠を提示。店長が数量を直して承認します。</p></div>
+      <div class="flow-card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123f35" stroke-width="2"><path d="M3 20h18M6 20V11M11 20V5M16 20v-6M21 20V8"/></svg></div><h3>売上・締め</h3><p>日次・時間帯・メニュー別に自動集計。締めは差異確認だけになります。</p></div>
+      <div class="flow-card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123f35" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><h3>決済・会計</h3><p>注文と会計がつながり、伝票集計なしで会計。返金・割引は承認制です。</p></div>
+      <div class="flow-card reveal"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#123f35" stroke-width="2"><path d="M3 11l14-6v14L3 13v-2zM7 13v6a2 2 0 004 0v-4"/></svg></div><h3>集客</h3><p>季節メニュー・クーポン・誕生日・久しぶりの客への案内とSNS下書きをAIが用意。承認後に送信・投稿します。</p></div>
+    </div>
+    <div class="hub reveal">
+      <div><b>オーナー画面に、全部が集まる</b><p>現在の客数、席の稼働、売上速報、客単価、厨房の混み具合、在庫アラート、人件費比率。閉店後は日次レポートが届きます。</p></div>
+      <a class="btn btn-primary" href="#demo">実際の画面を触る</a>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 触れるデモ -->
+<section id="demo">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">触れるデモ</span>
+      <h2>説明より、触ってください。</h2>
+      <p class="lead">下の画面はすべて操作できます。QR注文を入れると厨房一覧・フロア・オーナー数字に反映されます。これはデモ／モックです。実AI・実決済・実データ接続・実送信・SNS実投稿はなく、表示は架空データです。</p>
+    </div>
+
+    <div class="demo-shell reveal">
+      <div class="demo-bar">
+        <b>飲食店AIクラウド デモ店舗（30席）</b>
+        <span class="demo-badge">デモ／モック・架空データ</span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="デモ画面切替">
+        <button class="tab active" data-panel="owner" role="tab">オーナー画面</button>
+        <button class="tab" data-panel="floor" role="tab">フロアイメージ</button>
+        <button class="tab" data-panel="qr" role="tab">QR注文</button>
+        <button class="tab" data-panel="kitchen" role="tab">厨房・ホール</button>
+        <button class="tab" data-panel="order" role="tab">AI発注案</button>
+        <button class="tab" data-panel="stock" role="tab">在庫・棚卸し</button>
+        <button class="tab" data-panel="sales" role="tab">売上</button>
+        <button class="tab" data-panel="pay" role="tab">決済・会計</button>
+        <button class="tab" data-panel="promo" role="tab">集客</button>
+        <button class="tab" data-panel="effect" role="tab">削減効果</button>
+      </div>
+
+      <!-- オーナー -->
+      <div class="panel active" id="panel-owner">
+        <h3>オーナー画面</h3>
+        <p class="sub">店にいなくても、今の客数・売上速報・客単価・人件費比率が一画面で分かります。QR注文デモを入れると、ここの数字も動きます。</p>
+        <div class="kpis">
+          <div class="kpi"><small>現在の客数</small><b id="kpiGuests">18人</b><span>30席中・稼働率60%</span></div>
+          <div class="kpi"><small>本日売上速報</small><b id="kpiSales">¥112,480</b><span id="kpiSalesSub">本日来店57人</span></div>
+          <div class="kpi"><small>客単価</small><b id="kpiAvg">¥1,973</b><span>売上速報 ÷ 本日来店客数</span></div>
+          <div class="kpi"><small>人件費比率（見込み）</small><b>26.5%</b><span>シフト実績から自動計算</span></div>
+        </div>
+        <div class="split" style="margin-top:24px">
+          <div>
+            <h3 style="font-size:17px">時間帯別売上（本日）</h3>
+            <div class="bars" id="hourBars" style="margin-top:14px"></div>
+            <p class="note" style="margin-top:10px">厨房の混み具合：注文待ち4件／平均提供12分　在庫アラート：鶏もも肉が発注点を下回っています。</p>
+          </div>
+          <div class="report">
+            <h4>閉店後 日次レポート（見本）</h4>
+            <div class="table-wrap" style="border:0">
+            <table>
+              <tr><th>項目</th><th>本日</th><th>前週同曜日</th></tr>
+              <tr><td>売上</td><td id="repSales">¥112,480</td><td>¥104,300</td></tr>
+              <tr><td>客数・客単価</td><td>57人・¥1,973</td><td>54人・¥1,931</td></tr>
+              <tr><td>原価率</td><td>31.2%</td><td>32.0%</td></tr>
+              <tr><td>人件費比率</td><td>26.5%</td><td>27.8%</td></tr>
+              <tr><td>明日のAI発注案</td><td colspan="2">6品目・承認待ち（AI発注案タブ）</td></tr>
+            </table>
+            </div>
+            <p class="note" style="color:rgba(255,255,255,.75);margin-top:12px">送信先と時刻は貴店に合わせて設定します。デモでは実送信しません。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- フロア -->
+      <div class="panel" id="panel-floor">
+        <h3>フロアイメージ（30席）</h3>
+        <p class="sub">カウンター10席＋4人掛けA〜D＋2人掛けE・F。着席した人数分だけ席に色が付くので、どのテーブルに何人いて、どこが空いているかが店の絵で分かります。配置は貴店の実際のレイアウトに合わせて作ります。</p>
+        <div class="split">
+          <div>
+            <div class="floor" id="demoFloor" style="margin-top:0"></div>
+            <div class="legend">
+              <span><i></i>空席</span><span class="l-seated"><i></i>着席</span>
+              <span class="l-ordered"><i></i>注文済み</span><span class="l-bill"><i></i>会計待ち</span>
+            </div>
+            <p style="margin-top:14px;font-weight:800;color:var(--green)">在店 <span id="floorGuests">18</span>人
+              <span class="note" id="floorBreakdown">（カウンター6・A4・B2・C3・D0・E2・F1）</span></p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+              <button class="btn btn-primary btn-small" id="btnTableD">テーブルDに2名QR注文</button>
+              <button class="btn btn-ghost btn-small" id="btnFloorReset">リセット</button>
+            </div>
+            <div class="toast" id="floorToast" role="status"></div>
+          </div>
+          <div>
+            <h3 style="font-size:17px">QR注文履歴と時刻再生</h3>
+            <p class="note" style="margin:6px 0 10px">スライダーを動かす、または再生すると、その時刻のフロアが再現されます。</p>
+            <label class="note" for="timeSlider" style="font-weight:800;color:var(--green)">時刻：<span id="timeLabel">20:10（現在）</span></label>
+            <input type="range" id="timeSlider" min="0" max="16" step="1" value="16" aria-label="時刻スライダー">
+            <div style="display:flex;gap:10px;margin:6px 0 16px">
+              <button class="btn btn-ghost btn-small" id="btnPlay">再生する</button>
+              <button class="btn btn-ghost btn-small" id="btnNow">現在に戻す</button>
+            </div>
+            <div class="list" id="historyList" style="max-height:340px;overflow-y:auto;padding-right:4px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR注文 -->
+      <div class="panel" id="panel-qr">
+        <h3>テーブルQR注文</h3>
+        <p class="sub">お客さんがテーブルのQRコードをスマホで読み取ると、テーブル番号が自動で入った注文画面が開きます。下で実際に注文してみてください。厨房一覧・フロア・オーナー数字に反映されます。</p>
+        <div class="split">
+          <div>
+            <label style="font-weight:800;color:var(--green)" for="qrTable">テーブル</label><br>
+            <select id="qrTable" style="margin:8px 0 18px;width:100%">
+              <option value="D">テーブルD（4人掛け・現在空席）</option>
+              <option value="A">テーブルA（4人掛け）</option>
+              <option value="B">テーブルB（4人掛け）</option>
+              <option value="C">テーブルC（4人掛け）</option>
+              <option value="E">テーブルE（2人掛け）</option>
+              <option value="F">テーブルF（2人掛け）</option>
+              <option value="counter">カウンター</option>
+            </select>
+            <label style="font-weight:800;color:var(--green)" for="qrPeople">人数</label><br>
+            <select id="qrPeople" style="margin:8px 0 4px;width:100%">
+              <option value="1">1名</option><option value="2" selected>2名</option>
+              <option value="3">3名</option><option value="4">4名</option>
+            </select>
+            <p class="note" style="margin-top:12px">品切れメニューはその場で非表示にできます。注文は厨房とホールに自動表示され、伝票の転記がなくなります。</p>
+          </div>
+          <div>
+            <div class="list" id="menuList"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap">
+              <b style="font-size:19px;color:var(--green)">合計 <span id="qrTotal">¥0</span></b>
+              <button class="btn btn-primary" id="btnQrOrder">注文する（デモ）</button>
+            </div>
+            <div class="toast" id="qrToast" role="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 厨房・ホール -->
+      <div class="panel" id="panel-kitchen">
+        <h3>厨房・ホール一覧</h3>
+        <p class="sub">QR注文が入るとここに自動表示されます。厨房は作る順番が、ホールは運ぶ先が一目で分かります。「提供済み」で消し込めます。</p>
+        <div class="list" id="kitchenList"></div>
+        <div class="toast" id="kitchenToast" role="status"></div>
+      </div>
+
+      <!-- AI発注 -->
+      <div class="panel" id="panel-order">
+        <h3>AI発注案</h3>
+        <p class="sub">売上・在庫・曜日・予約から、AIが「何を・いくつ」と根拠を出します。数量を直して承認するだけ。無承認で発注が飛ぶことはありません。品質・鮮度の最終確認は貴店が行います。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>品目</th><th>現在庫</th><th>AI発注案</th><th>根拠</th><th>数量修正</th></tr></thead>
+            <tbody id="orderRows"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btnApproveOrder">この内容で承認する</button>
+          <span class="note">承認後の発注送信先・締め時間は貴店の仕入先に合わせて設定します。デモでは実送信しません。</span>
+        </div>
+        <div class="toast" id="orderToast" role="status"></div>
+      </div>
+
+      <!-- 在庫 -->
+      <div class="panel" id="panel-stock">
+        <h3>在庫・棚卸し</h3>
+        <p class="sub">注文のたびに理論在庫が減るので、棚卸しは差異の確認だけになります。実数を入れて確定すると差異が記録されます。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>品目</th><th>理論在庫</th><th>実数（入力）</th><th>差異</th><th>状態</th></tr></thead>
+            <tbody id="stockRows"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-primary" id="btnStockConfirm" style="margin-top:18px">棚卸しを確定する</button>
+        <div class="toast" id="stockToast" role="status"></div>
+      </div>
+
+      <!-- 売上 -->
+      <div class="panel" id="panel-sales">
+        <h3>売上管理</h3>
+        <p class="sub">日次・時間帯・メニュー別売上が自動集計されます。締めは現金差異と異常の確認だけです。</p>
+        <div class="split">
+          <div>
+            <h3 style="font-size:17px">直近7日の売上</h3>
+            <div class="bars" id="weekBars" style="margin-top:14px"></div>
+          </div>
+          <div>
+            <h3 style="font-size:17px">メニュー別売上（本日）</h3>
+            <div class="bars" id="menuBars" style="margin-top:14px"></div>
+            <p class="note" style="margin-top:12px">原価率31.2%／人件費比率26.5%（見込み）。数字はQR注文と会計から自動で積み上がります。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 決済 -->
+      <div class="panel" id="panel-pay">
+        <h3>決済・会計</h3>
+        <p class="sub">注文と会計がつながっているので、伝票集計なしで会計できます。返金・割引は承認制です。決済手段は貴店の契約に合わせてつなぎます。</p>
+        <div class="list" id="payList"></div>
+        <div class="toast" id="payToast" role="status"></div>
+        <p class="note" style="margin-top:14px">※このデモでは実決済は行いません。金額は架空データです。</p>
+      </div>
+
+      <!-- 集客 -->
+      <div class="panel" id="panel-promo">
+        <h3>集客の下書き</h3>
+        <p class="sub">季節メニューの案内、誕生日クーポン、久しぶりのお客さんへの声かけ、SNS投稿の下書きをAIが用意します。送信・投稿は貴店が内容を確認して承認した後に行います。連絡先や誕生日は、同意を得て登録された分だけを使います。</p>
+        <div class="seg" id="promoSeg" role="tablist" aria-label="集客の種類">
+          <button class="active" data-promo="season">季節メニュー</button>
+          <button data-promo="birthday">誕生日クーポン</button>
+          <button data-promo="sleep">久しぶりの客</button>
+          <button data-promo="sns">SNS下書き</button>
+        </div>
+        <div class="split" style="margin-top:20px">
+          <div class="draft" id="promoDraft"></div>
+          <div>
+            <div class="list" id="promoMeta"></div>
+            <label class="check-row"><input type="checkbox" id="promoCheck"><span>内容を確認しました。同意済み登録者への送信／投稿を承認します。</span></label>
+            <button class="btn btn-primary" id="btnPromoApprove" style="margin-top:16px" disabled>承認する</button>
+            <div class="toast" id="promoToast" role="status"></div>
+          </div>
+        </div>
+        <p class="note" style="margin-top:14px">集客による来店・売上の増加は見込みであり、成果を保証するものではありません。デモでは実送信・SNS実投稿はしません。</p>
+      </div>
+
+      <!-- 削減効果 -->
+      <div class="panel" id="panel-effect">
+        <h3>削減効果の試算</h3>
+        <p class="sub">標準想定店舗（30席・営業300日・1日40組・注文75回/日）での仮置き試算です。食材ロス削減・回転率向上・集客による売上増は未算入・見込みです。</p>
+        <div class="seg" id="caseSeg" role="tablist" aria-label="ケース切替">
+          <button class="active" data-case="standard">標準ケース（60.0%削減）</button>
+          <button data-case="conservative">保守的ケース（40.0%削減）</button>
+        </div>
+        <div class="bars" id="effectBars" style="margin-top:24px"></div>
+        <div class="kpis" style="margin-top:26px">
+          <div class="kpi"><small>年間削減時間</small><b id="effHours">1,035時間</b><span id="effIndex">省力化指数 60.0%</span></div>
+          <div class="kpi"><small>人件費換算（1,300円/時）</small><b id="effMoney">年約135万円分</b><span>削減時間のみで計算</span></div>
+          <div class="kpi"><small>自己負担（補助率2/3・480万円）</small><b>160万円</b><span>補助320万円・後払いのため立替が必要</span></div>
+          <div class="kpi"><small>回収の目安</small><b id="effPayback">約1.2年</b><span id="effPaybackSub">補助金なし480万円でも約3.6年</span></div>
+        </div>
+        <p class="note" style="margin-top:16px">補助率1/2の場合は自己負担240万円です。補助率・上限は従業員数などで変わるため、申請前に公募要領で確定します。数字は貴店の2週間実測で差し替えます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. オーナー・店長の1日 -->
+<section id="day" style="padding-top:20px">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">オーナー・店長の1日</span>
+      <h2>細切れ確認20回以上から、<br>1日3回の確認へ。</h2>
+    </div>
+    <div class="day-grid">
+      <div class="day-card before reveal">
+        <h3>今の1日</h3>
+        <ul>
+          <li>注文のたびに席へ行き、伝票を書き、厨房へ渡す（1回約6ステップ）</li>
+          <li>会計は伝票集計→計算→決済→記録（約8ステップ）</li>
+          <li>発注は在庫を目視→メモ→電話／FAX（約10ステップ）</li>
+          <li>閉店後に売上集計と締めで約45分</li>
+          <li>オーナーは集計結果を聞くまで状況が分からない</li>
+        </ul>
+        <p class="total">対象業務 1日5.75時間・細切れ確認20回以上</p>
+      </div>
+      <div class="day-card after reveal">
+        <h3>導入後の1日</h3>
+        <ul>
+          <li>朝：ダッシュボード確認 <b>5分</b>（昨日の数字と今日の発注案）</li>
+          <li>営業中：お客さんがQR注文、厨房・ホールに自動表示。声かけと例外対応に集中</li>
+          <li>発注：AI発注案を開く→数量確認・修正→承認の3ステップ <b>10分</b></li>
+          <li>閉店：締め確認 <b>10分</b>（差異確認だけ）。日次レポートが自動で届く</li>
+          <li>オーナーはスマホでいつでも客数・売上速報・席の稼働を確認</li>
+        </ul>
+        <p class="total">対象業務 1日2.3時間（標準）・触る回数1日5〜8回</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 価格 -->
+<section id="price" class="system">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">価格（税抜・目安）</span>
+      <h2>補助金があっても、なくても、<br>回収年数で説明できる価格に。</h2>
+      <p class="lead">市販ソフトの購入ではなく、貴店のメニュー・仕入先・締め方・席配置に合わせた専用設計として構築します。最終金額は実測と仕様確定後に見積で提示します。</p>
+    </div>
+    <div class="price-grid">
+      <div class="price-card reveal">
+        <h3>入口コース</h3>
+        <div class="price">198<small>万円〜</small></div>
+        <p class="note">自分で設定する入口</p>
+        <ul>
+          <li>QR注文・厨房／ホール表示・売上集計の基本機能</li>
+          <li>オーナー画面とフロアイメージ</li>
+          <li>メニュー・在庫の初期登録は貴店</li>
+          <li>まず1店舗で小さく始めたい店向け</li>
+        </ul>
+        <div class="breakdown">初期登録を貴店で行う分、価格を抑えた構成です。</div>
+      </div>
+      <div class="price-card reco reveal">
+        <span class="reco-tag">おすすめ</span>
+        <h3>おまかせ完成コース</h3>
+        <div class="price">480<small>万円</small></div>
+        <p class="note">初期登録・仕入先設定・研修まで含む</p>
+        <ul>
+          <li>注文・在庫・売上・決済・集客の統括一式</li>
+          <li>メニュー・レシピ原価・仕入先・席配置の初期登録込み</li>
+          <li>AI発注案・日次レポート・集客下書き込み</li>
+          <li>スタッフ研修込みで、その日から使える状態で納品</li>
+        </ul>
+        <div class="breakdown">内訳目安：専用システム構築330万円／外注60万円／クラウド60万円／専門家30万円</div>
+      </div>
+      <div class="price-card reveal">
+        <h3>全部任せるコース</h3>
+        <div class="price">780<small>万円〜</small></div>
+        <p class="note">複数店舗・既存POS連携・運用支援込み</p>
+        <ul>
+          <li>複数店舗の統括と店舗別レポート</li>
+          <li>既存POS・会計ソフトとの連携</li>
+          <li>集客運用の伴走支援</li>
+          <li>研修・定着支援まで全部任せたい店向け</li>
+        </ul>
+        <div class="breakdown">店舗数と連携範囲で見積を確定します。</div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="card reveal">
+        <h3>省力化補助金を使う場合</h3>
+        <p>おまかせ完成コース480万円で、補助率2/3なら補助320万円・自己負担160万円、回収の目安は約1.2年。補助率1/2なら補助240万円・自己負担240万円です。申請者は貴店（飲食店）で、自店業務の省力化として申請します。</p>
+        <p><b>交付決定前に発注・契約はしません。</b>採択・交付決定後に契約して構築を始めます。補助金は後払いのため、事業費の立替が必要です。申請書類の作成・提出の代行は行わず、貴店が確認・送信できるよう材料と下書きの準備を支援します。採択の保証はいたしません。</p>
+      </div>
+      <div class="card reveal">
+        <h3>補助金なしの通常販売でも</h3>
+        <p>補助金を使わなくても、480万円は削減時間の人件費換算（年約135万円分・標準ケース）で約3.6年、保守的ケース（年約90万円分）でも約5.4年で回収できる試算です。食材ロス削減・回転率向上・集客による売上増は未算入・見込みで、回収計算には入れていません。</p>
+        <p>つまり補助金は「あれば自己負担が下がる」もので、買う理由そのものは日々の時間削減にあります。まずは2週間実測で、貴店の数字に置き換えて判断してください。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 導入の流れ -->
+<section id="flow">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">導入の流れ</span>
+      <h2>いきなり契約ではなく、<br>実測の数字から始めます。</h2>
+      <p class="lead">期間は店の規模・仕入先・決済手段・補助金の審査日程で変わるため、目安として幅で示します。実態より速く見せる約束はしません。</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="num">1</div><span class="when">まず2週間</span><h3>実測</h3><p>組数・注文回数・棚卸し／発注分・集計／締め分を測り、削減試算を貴店の数字に差し替えます。</p></div>
+      <div class="step reveal"><div class="num">2</div><span class="when">実測後・数週間目安</span><h3>試算と仕様の確定</h3><p>メニュー・仕入先・席配置・決済手段を確定し、見積と仕様書を提示します。</p></div>
+      <div class="step reveal"><div class="num">3</div><span class="when">補助金を使う場合</span><h3>申請準備</h3><p>見積・仕様書と事業計画の材料をそろえます。確認・送信は貴店。交付決定前に発注・契約はしません。</p></div>
+      <div class="step reveal"><div class="num">4</div><span class="when">契約後・数週間〜数か月目安</span><h3>構築・初期登録・研修</h3><p>専用設計で構築し、メニュー・在庫・仕入先を登録。スタッフ研修まで行います。</p></div>
+      <div class="step reveal"><div class="num">5</div><span class="when">運用開始後</span><h3>運用と精度向上</h3><p>AI発注案の精度は売上データがたまるほど上がります。日次レポートで数字を見ながら改善します。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FAQ -->
+<section id="faq" style="padding-top:10px">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">よくある質問</span>
+      <h2>導入前に、よく聞かれること。</h2>
+    </div>
+    <details class="reveal"><summary>今のPOSレジはそのまま使えますか？</summary><p>全部任せるコースでは既存POS連携を含みます。入口・おまかせコースでは、QR注文と会計を本システム側で統括する構成が基本です。現在のPOSの機種・契約を確認したうえで、残す／置き換える／連携するのどれが得かを実測時に一緒に判断します。</p></details>
+    <details class="reveal"><summary>決済手段は何が使えますか？</summary><p>現金・クレジットカード・QRコード決済など、貴店の既存契約に合わせてつなぎます。注文と会計がつながるため伝票集計は不要になり、返金・割引は承認制で記録が残ります。決済手数料は各決済事業者の契約条件によります。</p></details>
+    <details class="reveal"><summary>集客の案内は、勝手に送られたりしませんか？</summary><p>しません。AIが下書きを用意し、貴店が内容を確認して承認した後に送信・投稿します。お客さんの連絡先や誕生日は、同意を得て登録された分だけを使います。無承認の外部送信・SNS投稿はありません。</p></details>
+    <details class="reveal"><summary>補助金なしでも買えますか？</summary><p>はい。通常販売でも購入できます。おまかせ完成コース480万円（税抜目安）は、削減時間の人件費換算で標準ケース約3.6年、保守的ケース約5.4年の回収試算です。補助金を使う場合は交付決定後に契約する流れになり、自己負担は補助率2/3で160万円、1/2で240万円の試算です。補助金は後払いで立替が必要です。</p></details>
+    <details class="reveal"><summary>発注が勝手に飛んでしまうことはありませんか？</summary><p>ありません。AIは発注案と根拠を出すだけで、店長が数量を確認・修正して承認する形です。金額・品質・鮮度の最終確認も貴店に残ります。完全自動化をうたうものではありません。</p></details>
+    <details class="reveal"><summary>スマホが苦手なお客さんはどうしますか？</summary><p>従来どおり口頭で注文を受け、ホール側で同じ画面に入力できます。その場合も厨房表示・在庫・売上には同じように反映されます。QR注文は「できるお客さんから順に楽になる」形で始められます。</p></details>
+    <details class="reveal"><summary>数字の試算は、うちの店でも同じですか？</summary><p>このページの数字は標準想定店舗（30席・営業300日・1日40組・注文75回/日）での仮置き試算です。注文回数・棚卸し時間・締め時間は店ごとに差が大きいため、2週間実測で貴店の数字に差し替えてから、削減時間・金額・回収年数を出し直します。</p></details>
+  </div>
+</section>
+
+<!-- 9. 次の行動 -->
+<section id="next" style="padding-top:10px">
+  <div class="wrap">
+    <div class="final reveal">
+      <span class="eyebrow" style="color:var(--accent2)">次の行動</span>
+      <h2>まずは、2週間の実測から。</h2>
+      <p>測るのは4つだけです。その数字で、貴店専用の削減試算と金額を出し直します。実測の結果、導入しない判断になっても構いません。数字を見てから決めてください。</p>
+      <div class="measure">
+        <div><b>1日の組数</b><span>会計した組の数。伝票枚数でも構いません。</span></div>
+        <div><b>注文回数</b><span>注文ラウンドの回数（追加注文を含む）。</span></div>
+        <div><b>棚卸し・発注の時間</b><span>1日に何分かかっているか。</span></div>
+        <div><b>集計・締めの時間</b><span>閉店後の売上集計と締めに何分かかっているか。</span></div>
+      </div>
+      <p style="margin-top:0">あわせて聞かせてください：席数とテーブル配置／既存POSと決済手段／仕入先と発注の締め時間／シフトの組み方／集客で今やっていること。ヒアリングはこの項目だけで進められます。</p>
+      <div style="margin-top:30px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="#demo">もう一度デモを触る</a>
+        <a class="btn btn-ghost" href="#price">価格と回収年数を見る</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>飲食店向けAIクラウド</b>（注文・在庫・売上・決済・集客を統括する専用設計システム）
+    <ul>
+      <li>このページのデモはモックです。実AI・実決済・実データ接続・実送信・SNS実投稿はなく、表示は架空データです。</li>
+      <li>削減時間・金額・回収年数は標準想定店舗（30席・営業300日・1日40組・客数約70人・注文75回/日）での仮置き試算であり、貴店の実測で差し替えて確定します。食材ロス削減・回転率向上・集客による売上増は未算入・見込みで、成果を保証するものではありません。</li>
+      <li>省力化補助金の申請者は飲食店側です。交付決定前に発注・契約はしません。申請書類の作成・提出の代行は行わず、採択の保証はいたしません。補助金は後払いのため事業費の立替が必要です。補助率・上限は従業員数などで変わるため、申請前に公募要領で確定します。</li>
+      <li>発注の最終承認、金額・品質の確認、集客文の送信・投稿の承認は貴店が行います。完全自動化をうたうものではありません。</li>
+      <li>価格は税抜・目安です。最終金額は実測と仕様確定後の見積で提示します。</li>
+    </ul>
+  </div>
+</footer>
+
+<div class="mobile-cta">
+  <a class="btn btn-primary" href="#demo">デモを触る</a>
+  <a class="btn btn-ghost" href="#next">実測から始める</a>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var yen=function(n){return "¥"+Math.round(n).toLocaleString("ja-JP")};
+
+/* ---------- フロア状態 ---------- */
+var ZONES=[
+ {key:"counter",label:"カウンター",cap:10},
+ {key:"A",label:"テーブルA（4人掛け）",cap:4},
+ {key:"B",label:"テーブルB（4人掛け）",cap:4},
+ {key:"C",label:"テーブルC（4人掛け）",cap:4},
+ {key:"D",label:"テーブルD（4人掛け）",cap:4},
+ {key:"E",label:"テーブルE（2人掛け）",cap:2},
+ {key:"F",label:"テーブルF（2人掛け）",cap:2}
+];
+function seats(cap,n,status){var a=[];for(var i=0;i<cap;i++)a.push(i<n?status:"empty");return a}
+function initialZones(){
+ return {
+  counter:["ordered","ordered","ordered","ordered","seated","seated","empty","empty","empty","empty"],
+  A:seats(4,4,"ordered"), B:seats(4,2,"seated"), C:seats(4,3,"ordered"),
+  D:seats(4,0,"empty"), E:seats(2,2,"bill"), F:seats(2,1,"seated")
+ };
+}
+function snap(c,a,b,cc,d,e,f){
+ var m={counter:c,A:a,B:b,C:cc,D:d,E:e,F:f},out={};
+ ZONES.forEach(function(z){var v=m[z.key];out[z.key]=seats(z.cap,v[0],v[1])});
+ return out;
+}
+var SNAPSHOTS=[
+ snap([0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"]),
+ snap([2,"ordered"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"]),
+ snap([2,"ordered"],[2,"ordered"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"],[0,"empty"]),
+ snap([4,"ordered"],[2,"ordered"],[0,"empty"],[0,"empty"],[0,"empty"],[2,"ordered"],[0,"empty"]),
+ snap([4,"ordered"],[4,"ordered"],[0,"empty"],[0,"empty"],[2,"ordered"],[2,"ordered"],[0,"empty"]),
+ snap([6,"ordered"],[4,"ordered"],[0,"empty"],[0,"empty"],[2,"ordered"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"seated"],[0,"empty"],[2,"ordered"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"seated"],[3,"ordered"],[2,"bill"],[0,"empty"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"seated"],[3,"ordered"],[0,"empty"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[0,"empty"],[2,"seated"],[3,"ordered"],[0,"empty"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"seated"],[3,"ordered"],[0,"empty"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[0,"empty"],[3,"bill"],[0,"empty"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"seated"],[3,"ordered"],[0,"empty"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"seated"],[3,"ordered"],[0,"empty"],[2,"bill"],[0,"empty"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"seated"],[3,"ordered"],[0,"empty"],[2,"bill"],[1,"seated"]),
+ snap([6,"ordered"],[4,"ordered"],[2,"ordered"],[3,"ordered"],[0,"empty"],[2,"bill"],[1,"seated"]),
+ initialZones()
+];
+var HISTORY=[
+ {time:"17:00",table:"カウンター",people:2,item:"焼き鳥盛り合わせ・生ビール×2",amount:2740},
+ {time:"17:12",table:"テーブルA",people:2,item:"刺身盛り合わせ・日本酒×2",amount:3960},
+ {time:"17:25",table:"テーブルE",people:2,item:"唐揚げ・サラダ・ウーロン茶×2",amount:2380},
+ {time:"17:40",table:"テーブルD",people:2,item:"おすすめコース×2",amount:3860},
+ {time:"17:55",table:"カウンター",people:2,item:"焼き鳥追加・ハイボール×2",amount:2240},
+ {time:"18:08",table:"テーブルB",people:2,item:"刺身盛り合わせ・生ビール×2",amount:3560},
+ {time:"18:20",table:"テーブルC",people:3,item:"唐揚げ・焼き鳥盛り合わせ",amount:2940},
+ {time:"18:35",table:"テーブルE",people:2,item:"締めの雑炊×2・デザート",amount:2160},
+ {time:"18:48",table:"テーブルA",people:4,item:"宴会コース×4",amount:9840},
+ {time:"19:02",table:"テーブルA",people:4,item:"飲み放題追加・唐揚げ",amount:3120},
+ {time:"19:15",table:"テーブルC",people:3,item:"会計待ち→追加注文・サラダ",amount:1240},
+ {time:"19:28",table:"テーブルB",people:2,item:"焼き鳥盛り合わせ・日本酒",amount:2680},
+ {time:"19:40",table:"テーブルF",people:1,item:"生ビール・枝豆",amount:1010},
+ {time:"19:52",table:"テーブルF",people:1,item:"締めの雑炊",amount:780},
+ {time:"20:02",table:"テーブルB",people:2,item:"デザート・コーヒー×2",amount:1480},
+ {time:"20:10",table:"カウンター",people:2,item:"焼き鳥追加・ハイボール×2",amount:2240}
+];
+
+var live=initialZones();
+var sales=112480, guestsToday=57;
+var extraHistory=[];
+
+function countIn(zones){var n=0;ZONES.forEach(function(z){zones[z.key].forEach(function(s){if(s!=="empty")n++})});return n}
+function breakdown(zones){
+ return "（カウンター"+countZone(zones,"counter")+"・A"+countZone(zones,"A")+"・B"+countZone(zones,"B")+"・C"+countZone(zones,"C")+"・D"+countZone(zones,"D")+"・E"+countZone(zones,"E")+"・F"+countZone(zones,"F")+"）";
+}
+function countZone(zones,k){return zones[k].filter(function(s){return s!=="empty"}).length}
+
+function floorHTML(zones,flashKey){
+ var h='<div class="floor-top"><span>入口</span><span>厨房</span><span>レジ</span></div>';
+ h+='<div class="zone-label">カウンター（10席）</div><div class="seats">';
+ zones.counter.forEach(function(s,i){h+='<span class="seat '+s+(flashKey==="counter"&&s!=="empty"?" flash":"")+'">'+(i+1)+'</span>'});
+ h+='</div><div class="tables">';
+ ["A","B","C","D","E","F"].forEach(function(k){
+  var z=ZONES.filter(function(x){return x.key===k})[0];
+  h+='<div class="table-box"><b>'+z.label+'</b><div class="seats">';
+  zones[k].forEach(function(s){h+='<span class="seat '+s+(flashKey===k&&s!=="empty"?" flash":"")+'">'+k+'</span>'});
+  h+='</div></div>';
+ });
+ h+='</div>';
+ return h;
+}
+function renderFloors(displayZones,flashKey){
+ $("#heroFloor").innerHTML=floorHTML(live,null);
+ $("#demoFloor").innerHTML=floorHTML(displayZones||live,flashKey||null);
+ var dz=displayZones||live;
+ $("#floorGuests").textContent=countIn(dz);
+ $("#floorBreakdown").textContent=breakdown(dz);
+}
+function renderNumbers(){
+ var inStore=countIn(live);
+ $("#heroSales").textContent=yen(sales);
+ $("#heroGuests").textContent=inStore+"人";
+ $("#kpiGuests").textContent=inStore+"人";
+ $("#kpiSales").textContent=yen(sales);
+ $("#kpiSalesSub").textContent="本日来店"+guestsToday+"人";
+ $("#kpiAvg").textContent=yen(sales/guestsToday);
+ $("#repSales").textContent=yen(sales);
+}
+function toast(id,msg){var t=$(id);t.textContent=msg;t.classList.add("show")}
+
+/* ---------- 履歴・時刻再生 ---------- */
+function renderHistory(activeIdx){
+ var h="";
+ extraHistory.forEach(function(e){
+  h+='<div class="list-item" style="border-color:var(--accent)"><div><b>'+e.time+'　'+e.table+'　'+e.people+'名</b><small>'+e.item+'</small></div><b>'+yen(e.amount)+'</b></div>';
+ });
+ HISTORY.forEach(function(e,i){
+  var on=(i+1)===activeIdx;
+  h+='<div class="list-item"'+(on?' style="border-color:var(--accent);background:#fff3e6"':'')+'><div><b>'+e.time+'　'+e.table+'　'+e.people+'名</b><small>'+e.item+'</small></div><b>'+yen(e.amount)+'</b></div>';
+ });
+ $("#historyList").innerHTML=h;
+}
+var slider=$("#timeSlider"), playTimer=null;
+function applySlider(){
+ var v=parseInt(slider.value,10);
+ if(v>=16){
+   $("#timeLabel").textContent="20:10（現在）";
+   renderFloors(live,null); renderHistory(16);
+ }else{
+   $("#timeLabel").textContent=(v===0?"17:00（開店前）":HISTORY[v-1].time);
+   renderFloors(SNAPSHOTS[v],null); renderHistory(v);
+ }
+}
+slider.addEventListener("input",applySlider);
+$("#btnNow").addEventListener("click",function(){stopPlay();slider.value=16;applySlider()});
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;$("#btnPlay").textContent="再生する"}}
+$("#btnPlay").addEventListener("click",function(){
+ if(playTimer){stopPlay();return}
+ if(parseInt(slider.value,10)>=16)slider.value=0;
+ $("#btnPlay").textContent="停止する";
+ playTimer=setInterval(function(){
+   var v=parseInt(slider.value,10)+1;
+   slider.value=v;applySlider();
+   if(v>=16)stopPlay();
+ },900);
+});
+
+/* ---------- 厨房 ---------- */
+var kitchen=[
+ {table:"テーブルA",item:"刺身盛り合わせ ×1",time:"20:02",status:"調理中"},
+ {table:"カウンター",item:"焼き鳥盛り合わせ ×1",time:"20:05",status:"調理中"},
+ {table:"テーブルC",item:"唐揚げ ×2",time:"20:07",status:"仕上げ待ち"},
+ {table:"テーブルB",item:"デザート・コーヒー×2",time:"20:09",status:"提供待ち"}
+];
+function renderKitchen(){
+ if(!kitchen.length){$("#kitchenList").innerHTML='<div class="list-item"><div><b>注文待ちはありません</b><small>QR注文が入るとここに表示されます。</small></div></div>';return}
+ $("#kitchenList").innerHTML=kitchen.map(function(k,i){
+  return '<div class="list-item"><div><b>'+k.table+'　'+k.item+'</b><small>'+k.time+' 受付</small></div>'+
+   '<span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill warn">'+k.status+'</span>'+
+   '<button class="btn btn-ghost btn-small" data-kitchen-done="'+i+'">提供済み</button></span></div>';
+ }).join("");
+ $$("[data-kitchen-done]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   var k=kitchen.splice(parseInt(btn.getAttribute("data-kitchen-done"),10),1)[0];
+   renderKitchen();
+   toast("#kitchenToast",k.table+"「"+k.item+"」を提供済みにしました。ホール側の表示も消えます（デモ）。");
+  });
+ });
+}
+
+/* ---------- テーブルDボタン／リセット ---------- */
+$("#btnTableD").addEventListener("click",function(){
+ if(countZone(live,"D")>0){toast("#floorToast","テーブルDはすでに着席中です。リセットすると空席に戻ります。");return}
+ stopPlay();slider.value=16;
+ live.D=["seated","seated","empty","empty"];
+ renderFloors(live,"D");renderNumbers();
+ toast("#floorToast","テーブルDに2名がQR注文しました。席が点滅して知らせます…");
+ setTimeout(function(){
+   live.D=["ordered","ordered","empty","empty"];
+   sales+=3860;guestsToday+=2;
+   extraHistory.unshift({time:"現在",table:"テーブルD",people:2,item:"おすすめコース×2（QR注文）",amount:3860});
+   kitchen.unshift({table:"テーブルD",item:"おすすめコース ×2",time:"現在",status:"調理中"});
+   renderFloors(live,null);renderNumbers();renderHistory(16);renderKitchen();
+   toast("#floorToast","注文済みになりました。在店"+countIn(live)+"人。売上速報と厨房一覧・注文履歴にも反映されています。");
+ },2300);
+});
+$("#btnFloorReset").addEventListener("click",function(){
+ stopPlay();
+ live=initialZones();sales=112480;guestsToday=57;extraHistory=[];
+ kitchen=[
+  {table:"テーブルA",item:"刺身盛り合わせ ×1",time:"20:02",status:"調理中"},
+  {table:"カウンター",item:"焼き鳥盛り合わせ ×1",time:"20:05",status:"調理中"},
+  {table:"テーブルC",item:"唐揚げ ×2",time:"20:07",status:"仕上げ待ち"},
+  {table:"テーブルB",item:"デザート・コーヒー×2",time:"20:09",status:"提供待ち"}
+ ];
+ menuQty=menu.map(function(){return 0});renderMenu();renderKitchen();renderPay();
+ slider.value=16;applySlider();renderNumbers();
+ toast("#floorToast","デモを初期状態に戻しました。在店18人（カウンター6・A4・B2・C3・D0・E2・F1）です。");
+});
+
+/* ---------- QR注文 ---------- */
+var menu=[
+ {name:"生ビール",price:590},{name:"焼き鳥盛り合わせ",price:980},
+ {name:"刺身盛り合わせ",price:1480},{name:"唐揚げ",price:680},
+ {name:"季節のサラダ",price:620},{name:"締めの雑炊",price:780}
+];
+var menuQty=menu.map(function(){return 0});
+function renderMenu(){
+ $("#menuList").innerHTML=menu.map(function(m,i){
+  return '<div class="list-item"><div><b>'+m.name+'</b><small>'+yen(m.price)+'</small></div>'+
+   '<span class="qty"><button type="button" data-qty="'+i+':-1" aria-label="'+m.name+'を減らす">−</button><b>'+menuQty[i]+'</b>'+
+   '<button type="button" data-qty="'+i+':1" aria-label="'+m.name+'を増やす">＋</button></span></div>';
+ }).join("");
+ var total=menu.reduce(function(s,m,i){return s+m.price*menuQty[i]},0);
+ $("#qrTotal").textContent=yen(total);
+ $$("[data-qty]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   var p=btn.getAttribute("data-qty").split(":");
+   var i=parseInt(p[0],10);
+   menuQty[i]=Math.max(0,Math.min(9,menuQty[i]+parseInt(p[1],10)));
+   renderMenu();
+  });
+ });
+}
+$("#btnQrOrder").addEventListener("click",function(){
+ var total=menu.reduce(function(s,m,i){return s+m.price*menuQty[i]},0);
+ if(total===0){toast("#qrToast","メニューを1つ以上選んでください。");return}
+ var key=$("#qrTable").value, people=parseInt($("#qrPeople").value,10);
+ var label=key==="counter"?"カウンター":"テーブル"+key;
+ var items=menu.filter(function(m,i){return menuQty[i]>0}).map(function(m){
+   return m.name+"×"+menuQty[menu.indexOf(m)];
+ }).join("・");
+ var wasEmpty=countZone(live,key)===0;
+ if(wasEmpty){
+   var cap=live[key].length, n=Math.min(people,cap);
+   for(var i=0;i<n;i++)live[key][i]="ordered";
+   guestsToday+=n;
+ }else{
+   live[key]=live[key].map(function(s){return s==="empty"?"empty":"ordered"});
+ }
+ sales+=total;
+ extraHistory.unshift({time:"現在",table:label,people:people,item:items+"（QR注文）",amount:total});
+ kitchen.unshift({table:label,item:items,time:"現在",status:"調理中"});
+ menuQty=menu.map(function(){return 0});renderMenu();
+ stopPlay();slider.value=16;applySlider();renderNumbers();renderKitchen();
+ toast("#qrToast",label+"から"+yen(total)+"の注文を受け付けました。厨房・ホール一覧、フロア、オーナー画面の売上速報に反映されています（デモのため実送信はありません）。");
+});
+
+/* ---------- AI発注案 ---------- */
+var orderItems=[
+ {name:"鶏もも肉",stock:"3.2kg",plan:8,unit:"kg",why:"直近7日平均使用6.5kg/日・金曜予約32名"},
+ {name:"刺身用鮮魚",stock:"1.8kg",plan:4,unit:"kg",why:"週末の刺身注文率が高い・鮮度優先で少量"},
+ {name:"生ビール樽",stock:"1樽",plan:2,unit:"樽",why:"金・土の提供数から逆算"},
+ {name:"米",stock:"18kg",plan:10,unit:"kg",why:"締めメニューの注文増・在庫5日分を確保"},
+ {name:"卵",stock:"42個",plan:60,unit:"個",why:"週末コースの使用量・発注単位60個"},
+ {name:"季節野菜セット",stock:"2箱",plan:3,unit:"箱",why:"季節メニュー開始・廃棄率を抑える数量"}
+];
+$("#orderRows").innerHTML=orderItems.map(function(o,i){
+ return "<tr><td><b>"+o.name+"</b></td><td>"+o.stock+"</td><td>"+o.plan+o.unit+"</td><td style='white-space:normal;min-width:200px'>"+o.why+"</td>"+
+  '<td><input type="number" min="0" value="'+o.plan+'" data-order-qty="'+i+'" style="width:84px" aria-label="'+o.name+'の発注数量"> '+o.unit+"</td></tr>";
+}).join("");
+$("#btnApproveOrder").addEventListener("click",function(){
+ var parts=orderItems.map(function(o,i){
+   var v=$('[data-order-qty="'+i+'"]').value;
+   return o.name+" "+v+o.unit;
+ });
+ this.disabled=true;this.textContent="承認済み（デモ）";
+ toast("#orderToast","承認しました："+parts.join("／")+"。実際の発注送信は貴店の仕入先設定に従います。デモでは実送信しません。");
+});
+
+/* ---------- 在庫 ---------- */
+var stockItems=[
+ {name:"鶏もも肉",theory:3.2,actual:3.0,unit:"kg"},
+ {name:"米",theory:18,actual:18,unit:"kg"},
+ {name:"生ビール樽",theory:1,actual:1,unit:"樽"},
+ {name:"卵",theory:42,actual:38,unit:"個"},
+ {name:"季節野菜セット",theory:2,actual:2,unit:"箱"}
+];
+function renderStock(){
+ $("#stockRows").innerHTML=stockItems.map(function(s,i){
+  var diff=Math.round((s.actual-s.theory)*10)/10;
+  var state=diff===0?'<span class="pill done">一致</span>':'<span class="pill warn">差異あり</span>';
+  return "<tr><td><b>"+s.name+"</b></td><td>"+s.theory+s.unit+"</td>"+
+   '<td><input type="number" step="0.1" min="0" value="'+s.actual+'" data-stock="'+i+'" style="width:92px" aria-label="'+s.name+'の実数"> '+s.unit+"</td>"+
+   "<td>"+(diff>0?"+":"")+diff+s.unit+"</td><td>"+state+"</td></tr>";
+ }).join("");
+ $$("[data-stock]").forEach(function(inp){
+  inp.addEventListener("change",function(){
+   var i=parseInt(inp.getAttribute("data-stock"),10);
+   stockItems[i].actual=parseFloat(inp.value)||0;renderStock();
+  });
+ });
+}
+$("#btnStockConfirm").addEventListener("click",function(){
+ var diffs=stockItems.filter(function(s){return Math.abs(s.actual-s.theory)>0.001})
+   .map(function(s){return s.name+" "+(Math.round((s.actual-s.theory)*10)/10)+s.unit});
+ toast("#stockToast",diffs.length?
+   "棚卸しを確定しました。差異は "+diffs.join("／")+" です。差異は原価率と明日のAI発注案に反映されます（デモ）。":
+   "棚卸しを確定しました。理論在庫と実数がすべて一致しています（デモ）。");
+});
+
+/* ---------- 決済 ---------- */
+var payItems=[
+ {key:"E",label:"テーブルE（2名）",amount:4620,status:"会計待ち"},
+ {key:"A",label:"テーブルA（4名）",amount:9840,status:"注文中"},
+ {key:"C",label:"テーブルC（3名）",amount:7290,status:"注文中"},
+ {key:"counter",label:"カウンター（6名）",amount:11280,status:"注文中"}
+];
+function renderPay(){
+ $("#payList").innerHTML=payItems.map(function(p,i){
+  var done=p.status==="会計済み";
+  return '<div class="list-item"><div><b>'+p.label+'</b><small>注文と会計が連携済み・伝票集計なし</small></div>'+
+   '<span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>'+yen(p.amount)+'</b>'+
+   '<span class="pill '+(done?"done":p.status==="会計待ち"?"warn":"")+'">'+p.status+(done?"（デモ）":"")+'</span>'+
+   (done?"":'<button class="btn btn-primary btn-small" data-pay="'+i+'">会計する（デモ）</button>')+"</span></div>";
+ }).join("");
+ $$("[data-pay]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   var p=payItems[parseInt(btn.getAttribute("data-pay"),10)];
+   p.status="会計済み";
+   if(live[p.key])live[p.key]=live[p.key].map(function(){return "empty"});
+   renderPay();stopPlay();slider.value=16;applySlider();renderNumbers();
+   toast("#payToast",p.label+" "+yen(p.amount)+" を会計済みにしました。フロアは空席に戻り、売上は集計済みです。デモのため実決済は行っていません。");
+  });
+ });
+}
+
+/* ---------- 集客 ---------- */
+var promos={
+ season:{draft:"【季節メニューのご案内】\n秋の味覚が入荷しました。\n・戻り鰹の刺身　1,280円\n・きのこの土瓶蒸し　880円\n・栗ごはん（締め）　780円\n今週金曜から、なくなり次第終了です。ご予約はお早めにどうぞ。",
+   meta:[["対象","同意済み登録者 248名"],["配信条件","季節メニュー開始時に下書き作成"],["承認","店長が文面を確認して承認後に送信"]]},
+ birthday:{draft:"【お誕生日おめでとうございます】\nいつもご来店ありがとうございます。\nお誕生月のご来店で、デザートを1品サービスいたします。\nクーポン期限：お誕生月の月末まで\nスタッフにこの画面をお見せください。",
+   meta:[["対象","来月誕生日・同意済み登録者 12名"],["クーポン条件","期限・利用状況を自動管理"],["承認","店長が文面を確認して承認後に送信"]]},
+ sleep:{draft:"【お久しぶりです】\n前回のご来店から3か月がたちました。\n季節メニューが新しくなりましたので、よければまたお立ち寄りください。\n次回ご来店時に使える500円クーポンをお付けします（期限：今月末）。",
+   meta:[["対象","90日以上来店なし・同意済み登録者 36名"],["クーポン条件","500円・期限今月末・利用状況を管理"],["承認","店長が文面を確認して承認後に送信"]]},
+ sns:{draft:"【SNS投稿下書き】\n秋の味覚、入荷しました。\n戻り鰹の刺身ときのこの土瓶蒸しは今週金曜から。\nカウンター席は週末混み合いますので、ご予約がおすすめです。\n#季節メニュー #居酒屋 #秋の味覚",
+   meta:[["投稿カレンダー","週3回・下書きを事前に用意"],["写真","料理写真を添付して確認"],["承認","店長が文面を確認して承認後に投稿"]]}
+};
+var currentPromo="season";
+function renderPromo(){
+ var p=promos[currentPromo];
+ $("#promoDraft").textContent=p.draft;
+ $("#promoMeta").innerHTML=p.meta.map(function(m){
+   return '<div class="list-item"><div><small>'+m[0]+'</small><b>'+m[1]+'</b></div></div>';
+ }).join("");
+ $("#promoCheck").checked=false;
+ $("#btnPromoApprove").disabled=true;
+ $("#btnPromoApprove").textContent="承認する";
+ $("#promoToast").classList.remove("show");
+}
+$$("#promoSeg button").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  $$("#promoSeg button").forEach(function(b){b.classList.remove("active")});
+  btn.classList.add("active");currentPromo=btn.getAttribute("data-promo");renderPromo();
+ });
+});
+$("#promoCheck").addEventListener("change",function(){$("#btnPromoApprove").disabled=!this.checked});
+$("#btnPromoApprove").addEventListener("click",function(){
+ this.disabled=true;this.textContent="承認済み（デモ）";
+ toast("#promoToast","承認しました。実際の送信・投稿は承認後に行われます。デモでは実送信・SNS実投稿はしません。");
+});
+
+/* ---------- 棒グラフ ---------- */
+function barsHTML(rows){
+ var max=Math.max.apply(null,rows.map(function(r){return r.value}));
+ return rows.map(function(r){
+  return '<div class="bar-row"><span>'+r.label+'</span><div class="bar-track"><div class="bar-fill '+(r.cls||"")+'" data-w="'+(r.value/max*100)+'"></div></div><span class="bar-val">'+r.display+'</span></div>';
+ }).join("");
+}
+function animateBars(scope){
+ $$(".bar-fill",scope||document).forEach(function(el){
+  el.style.width="0";
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.width=el.getAttribute("data-w")+"%"})});
+ });
+}
+$("#hourBars").innerHTML=barsHTML([
+ {label:"11時",value:8200,display:"¥8,200"},{label:"12時",value:18600,display:"¥18,600"},
+ {label:"13時",value:12400,display:"¥12,400"},{label:"17時",value:9800,display:"¥9,800"},
+ {label:"18時",value:21400,display:"¥21,400"},{label:"19時",value:26800,display:"¥26,800"},
+ {label:"20時",value:15280,display:"¥15,280"}
+]);
+$("#weekBars").innerHTML=barsHTML([
+ {label:"月",value:86400,display:"¥86,400"},{label:"火",value:91200,display:"¥91,200"},
+ {label:"水",value:94800,display:"¥94,800"},{label:"木",value:104300,display:"¥104,300"},
+ {label:"金",value:128600,display:"¥128,600"},{label:"土",value:142900,display:"¥142,900"},
+ {label:"本日",value:112480,display:"¥112,480",cls:"green"}
+]);
+$("#menuBars").innerHTML=barsHTML([
+ {label:"焼き鳥",value:28400,display:"¥28,400"},{label:"刺身",value:24100,display:"¥24,100"},
+ {label:"ドリンク",value:33600,display:"¥33,600"},{label:"唐揚げ",value:13200,display:"¥13,200"},
+ {label:"締め",value:13180,display:"¥13,180"}
+]);
+
+/* ---------- 削減効果 ---------- */
+var effectRows=[
+ {label:"注文",now:750,standard:300,conservative:450},
+ {label:"会計",now:300,standard:120,conservative:180},
+ {label:"棚卸し・発注",now:300,standard:120,conservative:180},
+ {label:"集計・締め",now:225,standard:90,conservative:135},
+ {label:"シフト",now:150,standard:60,conservative:90}
+];
+var effectData={
+ standard:{hours:"1,035時間",index:"省力化指数 60.0%（1,725→690時間・1日5.75→2.3時間）",money:"年約135万円分",payback:"約1.2年",sub:"補助金なし480万円でも約3.6年"},
+ conservative:{hours:"690時間",index:"省力化指数 40.0%（1,725→1,035時間・1日5.75→3.45時間）",money:"年約90万円分",payback:"約1.8年",sub:"補助金なし480万円でも約5.4年"}
+};
+function renderEffect(caseKey){
+ var rows=[];
+ effectRows.forEach(function(r){
+  rows.push({label:r.label+"・現在",value:r.now,display:r.now+"時間",cls:"grey"});
+  rows.push({label:r.label+"・導入後",value:r[caseKey],display:r[caseKey]+"時間",cls:"green"});
+ });
+ $("#effectBars").innerHTML=barsHTML(rows);
+ var d=effectData[caseKey];
+ $("#effHours").textContent=d.hours;$("#effIndex").textContent=d.index;
+ $("#effMoney").textContent=d.money;$("#effPayback").textContent=d.payback;
+ $("#effPaybackSub").textContent=d.sub;
+ animateBars($("#panel-effect"));
+}
+$$("#caseSeg button").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  $$("#caseSeg button").forEach(function(b){b.classList.remove("active")});
+  btn.classList.add("active");renderEffect(btn.getAttribute("data-case"));
+ });
+});
+
+/* ---------- タブ ---------- */
+$$(".tab").forEach(function(tab){
+ tab.addEventListener("click",function(){
+  $$(".tab").forEach(function(t){t.classList.remove("active")});
+  $$(".panel").forEach(function(p){p.classList.remove("active")});
+  tab.classList.add("active");
+  var panel=$("#panel-"+tab.getAttribute("data-panel"));
+  panel.classList.add("active");
+  animateBars(panel);
+ });
+});
+
+/* ---------- カウントアップ／スクロール表示 ---------- */
+$$("[data-count]").forEach(function(el){
+ var target=parseInt(el.getAttribute("data-count"),10),start=null;
+ function step(ts){
+  if(!start)start=ts;
+  var p=Math.min(1,(ts-start)/1400);
+  el.textContent=Math.round(target*(1-Math.pow(1-p,3))).toLocaleString("ja-JP");
+  if(p<1)requestAnimationFrame(step);
+ }
+ requestAnimationFrame(step);
+});
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}});
+ },{threshold:.12});
+ $$(".reveal").forEach(function(el){io.observe(el)});
+}else{
+ $$(".reveal").forEach(function(el){el.classList.add("in")});
+}
+
+/* ---------- 初期描画 ---------- */
+renderMenu();renderKitchen();renderStock();renderPay();renderPromo();
+renderEffect("standard");
+applySlider();renderNumbers();animateBars($("#panel-owner"));
+})();
+</script>
+</body>
+</html>
